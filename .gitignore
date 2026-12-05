@@ -1,0 +1,82 @@
+# ROS 2 build artifacts
+build/
+install/
+log/
+__pycache__/
+*.pyc
+
+# Firmware build artifacts
+firmware/build/
+firmware/.vscode/
+firmware/**/Debug/
+firmware/**/Release/
+firmware/**/.metadata/
+*.elf
+*.map
+*.bin
+*.hex
+*.cyclo
+*.su
+
+# CMake / C++ build artifacts
+[Bb]uild/
+[Bb]uild-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+install_manifest.txt
+compile_commands.json
+*.d
+*.slo
+*.lo
+*.o
+*.obj
+*.gch
+*.pch
+*.ilk
+*.pdb
+*.so
+*.so.*
+*.dylib
+*.dll
+*.mod
+*.smod
+*.lai
+*.la
+*.a
+*.lib
+*.exe
+*.out
+*.app
+*.dwo
+vcpkg_installed/
+Testing/
+.cache/
+
+# ROS bags and large experiment data
+bags/*
+!bags/.gitkeep
+*.bag
+*.bag.active
+*.db3
+*.mcap
+
+# Generated calibration images (keep .yaml calibration files tracked)
+*.pgm
+
+# Temporary files and editor / OS
+*.tmp
+*.log
+*.bak
+*.swp
+.vscode/
+.idea/
+.DS_Store
+
+# Local secrets
+.env
+
+# Unused micro-ROS checkout (not part of this project)
+firmware/Test/micro_ros_stm32cubemx_utils/
