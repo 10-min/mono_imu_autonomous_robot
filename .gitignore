@@ -80,3 +80,6 @@ bags/*
 
 # Unused micro-ROS checkout (not part of this project)
 firmware/Test/micro_ros_stm32cubemx_utils/
+
+# Personal assistant settings
+CLAUDE.local.md
