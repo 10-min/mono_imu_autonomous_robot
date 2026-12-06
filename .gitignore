@@ -11,6 +11,7 @@ firmware/.vscode/
 firmware/**/Debug/
 firmware/**/Release/
 firmware/**/.metadata/
+firmware/**/.settings/language.settings.xml
 *.elf
 *.map
 *.bin
