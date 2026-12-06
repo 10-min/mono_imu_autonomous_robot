@@ -8,6 +8,7 @@
 
 #include "motor.h"
 #include <stdlib.h>
+#include <math.h>
 
 #ifndef MIN
 #define MIN

@@ -38,13 +38,20 @@
   - ROS 2 송수신 (`ROS_DOMAIN_ID=42`, 시험용): Pi 발행 → PC 수신 PASS, PC 발행 → Pi 수신 PASS (10Hz 발행에 Pi 측 평균 10.001Hz). 둘 다 문자열 메시지이며, 영상 같은 대용량 대역폭은 T1-3에서 따로 확인
   - 알려진 한계: 시험은 비교적 가벼운 메시지 기준. 이미지 토픽을 PC로 직접 받는 구성은 Wi-Fi 대역폭에 따라 불가능할 수 있음 (T1-3에서 측정)
 
-### T1-2 펌웨어 빌드 기준선  [TODO]
+### T1-2 펌웨어 빌드 기준선  [IN_PROGRESS (사용자 검증 대기)]
 - 관련: 환경 구축
 - 선행: 없음
 - 담당: Claude
 - 작업: `firmware/Test/.cproject`의 micro-ROS include/라이브러리 설정 제거 (저장소 밖 경로를 참조함)
 - 검증(Claude): 명령행 빌드 (CubeIDE 도구로 가능한지 확인), Flash/RAM 사용량 기록
 - 검증(사용자): CubeIDE에서 clean build
+- 결과 (2026-12-06, Claude 검증 PASS):
+  - `.cproject`에서 micro-ROS include 경로, 라이브러리 경로, `-lmicroros` 제거 (7줄). 재생성된 makefile에 micro-ROS 참조 0건
+  - 명령행 빌드: `/opt/st/stm32cubeide_2.2.0/headless-build.sh -data <workspace> -import <firmware/Test> -cleanBuild Test/Debug` (최초 1회만 `-import`)
+  - 사용량: text 50116 + data 476 = Flash 50,592B (128KB 중 38.6%), data 476 + bss 18924 = RAM 19,400B (20KB 중 94.7%)
+  - **RAM 여유가 약 1KB뿐임.** 새 기능(수신 버퍼, IMU 200Hz, PID 태스크)을 넣기 전에 bss 구성(FreeRTOS heap 등)을 확인해야 함 → T1-6 RAM 예산에 반영
+  - 문제 해결 기록: 증상: micro-ROS 설정 제거 후 빌드 실패 (`motor.c` `fabsf`, `main.c` `memcpy`/`memset` 암묵 선언). 가설: 기존에는 micro-ROS include 경로를 통해 헤더가 간접 포함됐을 것 (미확인). 조치: `motor.c`에 `<math.h>`, `main.c`의 USER CODE Includes 구간에 `<string.h>` 추가 (사용자 승인). 재빌드 0 errors
+  - 남은 경고 2건: `main.c:691, 725` `memcpy`가 `volatile` 한정자를 버림 → T1-5에서 검토
 
 ### T1-3 Pi 5 카메라 동작 확인  [TODO]
 - 관련: FR-006
@@ -79,6 +86,8 @@
 | 7 | IMU 전송 약 50Hz, 측정 시각 없음 | FR-005, 007 |
 | 8 | 프레임에 CRC와 길이 필드가 없고, 수신이 고정 길이에 의존 | FR-003 |
 | 9 | UART 수신 콜백(ISR)에서 blocking `printf` 호출 | 펌웨어 규칙 |
+| 10 | RAM 사용률 94.7% (T1-2에서 측정) | FR-013 |
+| 11 | `main.c:691, 725` `memcpy`가 `volatile` 한정자를 버림 (T1-2 빌드 경고) | FR-005 |
 
 ### T1-6 상세 설계  [TODO]
 - 관련: FR-001, 003, 004, 005, 007, 013
