@@ -38,14 +38,14 @@
   - ROS 2 송수신 (`ROS_DOMAIN_ID=42`, 시험용): Pi 발행 → PC 수신 PASS, PC 발행 → Pi 수신 PASS (10Hz 발행에 Pi 측 평균 10.001Hz). 둘 다 문자열 메시지이며, 영상 같은 대용량 대역폭은 T1-3에서 따로 확인
   - 알려진 한계: 시험은 비교적 가벼운 메시지 기준. 이미지 토픽을 PC로 직접 받는 구성은 Wi-Fi 대역폭에 따라 불가능할 수 있음 (T1-3에서 측정)
 
-### T1-2 펌웨어 빌드 기준선  [IN_PROGRESS (사용자 검증 대기)]
+### T1-2 펌웨어 빌드 기준선  [DONE]
 - 관련: 환경 구축
 - 선행: 없음
 - 담당: Claude
 - 작업: `firmware/Test/.cproject`의 micro-ROS include/라이브러리 설정 제거 (저장소 밖 경로를 참조함)
 - 검증(Claude): 명령행 빌드 (CubeIDE 도구로 가능한지 확인), Flash/RAM 사용량 기록
 - 검증(사용자): CubeIDE에서 clean build
-- 결과 (2026-12-06, Claude 검증 PASS):
+- 결과 (2026-12-06, Claude 검증 PASS, 사용자 검증 PASS: CubeIDE clean build의 text/data/bss가 명령행 빌드와 동일):
   - `.cproject`에서 micro-ROS include 경로, 라이브러리 경로, `-lmicroros` 제거 (7줄). 재생성된 makefile에 micro-ROS 참조 0건
   - 명령행 빌드: `/opt/st/stm32cubeide_2.2.0/headless-build.sh -data <workspace> -import <firmware/Test> -cleanBuild Test/Debug` (최초 1회만 `-import`)
   - 사용량: text 50116 + data 476 = Flash 50,592B (128KB 중 38.6%), data 476 + bss 18924 = RAM 19,400B (20KB 중 94.7%)
@@ -106,6 +106,8 @@
 
 | ID | Task | 시험 방법 | 주체 | 관련 파일/모듈 | 상태 | 마지막 확인(날짜, 커밋) |
 |---|---|---|---|---|---|---|
+| R-01 | T1-2 | 펌웨어 명령행 clean build: `headless-build.sh -data <workspace> -cleanBuild Test/Debug`가 0 errors이고 `Test.elf` 생성 | Claude | `firmware/Test/` 전체 (`.cproject`, `Core/`, `.ioc`) | PASS | 2026-12-06, bc0c228 |
+| R-02 | T1-2 | CubeIDE GUI clean build (text/data/bss가 명령행 빌드와 동일) | 사용자 | `firmware/Test/` 전체 | PASS | 2026-12-06, bc0c228 |
 
 ## 승인 기록
 
