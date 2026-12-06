@@ -23,13 +23,20 @@
   4. 펌웨어 문제 목록과 UART 프로토콜, 핀 배치, 시각 부여 방식의 설계가 합의된다.
 - 이 Phase에서는 로봇을 바닥에서 주행하지 않는다. (현재 펌웨어에 명령 timeout이 없음)
 
-### T1-1 개발/타깃 환경 점검  [IN_PROGRESS]
+### T1-1 개발/타깃 환경 점검  [DONE]
 - 관련: 환경 구축
 - 선행: 없음
 - 담당: Claude (점검 절차), 사용자 (Pi에서 실행)
 - 작업: PC와 Pi 5의 OS, ROS 2, 도구 버전 확인. Pi 접속과 코드 전달 방법 결정
 - 검증(Claude): PC의 도구 버전 확인
 - 검증(사용자): Pi의 확인 명령 출력, PC와 Pi 사이의 ROS 2 토픽 송수신
+- 결과 (2026-12-06):
+  - PC: Ubuntu 24.04.5 x86_64, ROS 2 Jazzy (`rmw_fastrtps_cpp`), colcon, cmake 3.28.3. 펌웨어 툴체인은 CubeIDE 2.2.0 내장 `arm-none-eabi-gcc` 14.3.1 (PATH에는 없음). `camera_ros`, `robot_localization`은 미설치 (각각 T1-3, Phase 3에서 설치)
+  - Pi: Raspberry Pi 5 (RAM 7.8GiB, 디스크 여유 37GB), Ubuntu 24.04.3 aarch64, ROS 2 Jazzy, git/cmake/colcon 있음. `rpicam-hello`, `libcamera-hello`, `cam`은 없음 (T1-3에서 구성). `vcgencmd`는 권한 없음 (`/dev/vcio`)
+  - 접속: `ssh tm@192.168.4.1` (Pi의 AP `ap0` 주소, 키 인증). Pi의 `wlan0`은 192.168.219.112로 PC `eno1`과 같은 LAN
+  - 코드 전달: Pi에서 HTTPS `git clone` (public 저장소). Pi 경로 `~/dev_ws/mono_imu_autonomous_robot`
+  - ROS 2 송수신 (`ROS_DOMAIN_ID=42`, 시험용): Pi 발행 → PC 수신 PASS, PC 발행 → Pi 수신 PASS (10Hz 발행에 Pi 측 평균 10.001Hz). 둘 다 문자열 메시지이며, 영상 같은 대용량 대역폭은 T1-3에서 따로 확인
+  - 알려진 한계: 시험은 비교적 가벼운 메시지 기준. 이미지 토픽을 PC로 직접 받는 구성은 Wi-Fi 대역폭에 따라 불가능할 수 있음 (T1-3에서 측정)
 
 ### T1-2 펌웨어 빌드 기준선  [TODO]
 - 관련: 환경 구축
