@@ -78,8 +78,12 @@
     2. Pangolin을 못 찾음 → 설정 경로의 대소문자 오류 (`cmake/Pangolin`) → 경로 수정
     3. `std::decay_t` 없음 → Pangolin 0.9.4 헤더는 C++14, ORB-SLAM3는 `-std=c++11` → `-std=c++14` 패치
     4. `cc1plus` Killed → `-j3`에서 메모리 부족 (RAM 7.8GiB, swap 1GiB) → `JOBS=1`
-  - 측정용 패치: 뷰어 끔, 프레임별 처리 시간과 추적 상태 기록. **Pi 재빌드 전 (NOT TESTED)**
-  - 측정/분석 스크립트: PC에서 가짜 실행 파일로 동작 확인. Pi 실행은 NOT TESTED
+  - 측정용 패치: 뷰어 끔, 프레임별 처리 시간과 추적 상태 기록. Pi 재빌드 PASS
+  - 측정/분석 스크립트: PC에서 가짜 실행 파일로 동작 확인. `run_bench.py`의 Pi 실행은 NOT TESTED
+  - 기동 시험 (2026-12-07, 752×480 잡음 영상 40장 + 가짜 IMU): 뷰어 없이 SSH 실행 PASS, 프레임 기록 40/40 PASS. 사전 로딩 약 7.6초, 로딩 후 RSS 약 453MB, 최대 495MB. 잡음 영상이라 추적 성능은 NOT TESTED
+    5. `libpango_windowing.so.0` 없음 → Pangolin을 사용자 경로에 설치 → 실행 시 `LD_LIBRARY_PATH` 지정
+    6. `track_times.csv` 0행 → 종료 시 비정상 종료로 버퍼 유실 → 줄마다 flush
+  - 미해결: 지도에 keyframe이 0개일 때 궤적 저장 단계에서 segfault (`exit=-11`). 원인은 빈 지도 접근으로 추정 (미확인). 실제 데이터에서도 발생하는지 확인 필요
   - 데이터셋: ETH Research Collection (DOI 10.3929/ethz-b-000690084)의 `machine_hall.zip` 12GB만 제공. 서버가 간헐적으로 500을 반환하고, 5GB 이상 오프셋의 Range 요청은 실패해 이어받기 불가. 9.0GB까지 받은 파일에서 `.bag`은 추출했으나 ASL 형식은 잘림. 사용자가 직접 다운로드 중
   - 알려진 한계: EuRoC는 752×480 20Hz의 드론 데이터. 처리율은 목표 구성(640×480, 평면 주행)의 근사치
 

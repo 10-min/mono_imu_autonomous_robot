@@ -74,7 +74,10 @@ def main():
     start = time.monotonic()
     with open(out / "run.log", "w") as log, open(out / "samples.csv", "w") as smp:
         smp.write("t_s,sys_cpu_pct,proc_cpu_pct,rss_mb,temp_c,freq_mhz\n")
-        p = subprocess.Popen(cmd, cwd=out, stdout=log, stderr=subprocess.STDOUT)
+        # Pangolin은 $BENCH/install에 설치돼 있어 로더 경로를 지정해야 한다
+        libs = [str(BENCH / "install/lib"), os.environ.get("LD_LIBRARY_PATH", "")]
+        env = dict(os.environ, LD_LIBRARY_PATH=":".join(x for x in libs if x))
+        p = subprocess.Popen(cmd, cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT)
         prev_sys, prev_proc, prev_t = system_ticks(), proc_ticks(p.pid) or 0, start
         peak_kb = 0
         hz = os.sysconf("SC_CLK_TCK")

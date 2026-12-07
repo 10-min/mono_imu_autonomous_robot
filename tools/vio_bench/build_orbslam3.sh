@@ -32,7 +32,9 @@ sed -i 's/-std=c++11/-std=c++14/' CMakeLists.txt
 # (2) 프레임별 "index,timestamp,처리시간[s],추적상태"를 track_times.csv에 기록 (시간 측정 구간 밖)
 EX=Examples/Monocular-Inertial/mono_inertial_euroc.cc
 sed -i 's/ORB_SLAM3::System::IMU_MONOCULAR, true)/ORB_SLAM3::System::IMU_MONOCULAR, false)/' "$EX"
-grep -q 'track_times.csv' "$EX" || sed -i '/vTimesTrack\[ni\]=ttrack;/a\            static std::ofstream ft("track_times.csv"); ft.precision(17); ft << ni << "," << tframe << "," << ttrack << "," << SLAM.GetTrackingState() << "\\n";' "$EX"
+# 줄마다 flush(std::endl): 종료 단계에서 비정상 종료해도 기록이 남아야 한다. 이전 패치 줄은 지우고 다시 넣는다.
+sed -i '/track_times.csv/d' "$EX"
+sed -i '/vTimesTrack\[ni\]=ttrack;/a\            static std::ofstream ft("track_times.csv"); ft.precision(17); ft << ni << "," << tframe << "," << ttrack << "," << SLAM.GetTrackingState() << std::endl;' "$EX"
 grep -q 'IMU_MONOCULAR, false)' "$EX" && grep -q 'track_times.csv' "$EX" || { echo "측정 패치 적용 실패" >&2; exit 1; }
 mkdir -p build
 cd build
