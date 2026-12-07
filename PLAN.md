@@ -61,7 +61,7 @@
 - 검증(사용자): 토픽 주기 5분 측정, 영상 확인, CPU 사용률
 - 실패 시: 대안(Pi용 libcamera 직접 빌드, OS 또는 카메라 변경)을 정리해 PRD 변경 제안
 
-### T1-4 VIO 라이브러리 빌드와 성능 시험  [IN_PROGRESS (사용자 검증 대기)]
+### T1-4 VIO 라이브러리 빌드와 성능 시험  [DONE]
 - 관련: FR-009
 - 선행: T1-1
 - 담당: Claude (빌드 설정), 사용자 (실행과 분석)
@@ -99,6 +99,9 @@
   - 판정: 처리율 10Hz 이상 **PASS** (p95 기준 약 22Hz). 초기화 전에는 프레임당 약 70ms
   - 남은 확인: 카메라 노드/EKF 부하가 함께 있는 실시간 성능, 640×480 평면 주행 데이터 (Phase 5)
   - 원본 결과: PC `~/datasets/euroc/results/v101_ondemand_run{1,2,3}/` (저장소 밖)
+- 확정 (2026-12-07, 사용자 승인): **ORB-SLAM3**. 이유: 10Hz 기준을 여유 있게 충족, 3회 반복 결과가 일관됨. VINS-Fusion은 시험하지 않음 (기준 미달 시의 대안). PRD 6, 9, 11절 갱신
+  - 실행은 Claude가 수행. 스케일/초기화 해석은 Claude 설명을 바탕으로 함
+  - 분석 메모: 초기화 전에 느린 것은 초기화용 추출기가 특징점을 5배 사용하기 때문 (`Tracking.cc:601`, 시간 분해 측정은 안 함)
 
 ### T1-5 기존 펌웨어 리뷰  [TODO]
 - 관련: FR-001, 003, 004, 005
@@ -137,7 +140,8 @@
 
 | ID | Task | 시험 방법 | 주체 | 관련 파일/모듈 | 상태 | 마지막 확인(날짜, 커밋) |
 |---|---|---|---|---|---|---|
-| R-01 | T1-2 | 펌웨어 명령행 clean build: `headless-build.sh -data <workspace> -cleanBuild Test/Debug`가 0 errors이고 `Test.elf` 생성 | Claude | `firmware/Test/` 전체 (`.cproject`, `Core/`, `.ioc`) | PASS | 2026-12-06, bc0c228 |
+| R-01 | T1-2 | 펌웨어 명령행 clean build: `headless-build.sh -data <workspace> -cleanBuild Test/Debug`가 0 errors이고 `Test.elf` 생성 | Claude | `firmware/Test/` 전체 (`.cproject`, `Core/`, `.ioc`) | PASS | 2026-12-07, 1e83928 |
+| R-03 | T1-4 | Pi에서 `run_bench.py <V1_01 폴더> V101 <이름>` 후 PC에서 `analyze.py`: 종료 코드 0, 추적 OK 도달, 처리 시간 p95 100ms 이하 | Claude (Pi 전원 필요) | `tools/vio_bench/`, Pi의 ORB-SLAM3 빌드와 OS 설정 | PASS | 2026-12-07, 1e83928 |
 | R-02 | T1-2 | CubeIDE GUI clean build (text/data/bss가 명령행 빌드와 동일) | 사용자 | `firmware/Test/` 전체 | PASS | 2026-12-06, bc0c228 |
 
 ## 승인 기록
@@ -146,3 +150,4 @@
 |---|---|---|---|
 | 2026-12-05 | PRD | 승인 | |
 | 2026-12-06 | PLAN (Phase 개요, Phase 1 Task) | 승인 | |
+| 2026-12-07 | PRD 변경: VIO 라이브러리 ORB-SLAM3 확정 | 승인 | T1-4 결과 |
