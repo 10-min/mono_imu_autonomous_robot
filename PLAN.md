@@ -61,13 +61,27 @@
 - 검증(사용자): 토픽 주기 5분 측정, 영상 확인, CPU 사용률
 - 실패 시: 대안(Pi용 libcamera 직접 빌드, OS 또는 카메라 변경)을 정리해 PRD 변경 제안
 
-### T1-4 VIO 라이브러리 빌드와 성능 시험  [TODO]
+### T1-4 VIO 라이브러리 빌드와 성능 시험  [IN_PROGRESS]
 - 관련: FR-009
 - 선행: T1-1
 - 담당: Claude (빌드 설정), 사용자 (실행과 분석)
 - 작업: Pi 5에서 ORB-SLAM3 빌드, EuRoC 단안+IMU 실행. 기준 미달이면 VINS-Fusion 시험
 - 검증(사용자): 처리율, CPU/메모리, 궤적 오차 기록
 - 결과: 라이브러리 확정, PRD 6절 갱신 (승인 필요)
+- 진행 기록 (2026-12-06~07):
+  - 도구 (Claude 작성): `tools/vio_bench/build_orbslam3.sh`, `run_bench.py`, `analyze.py`, `stream_unzip.py`. 오픈소스: ORB-SLAM3 `4452a3c` (GPLv3), Pangolin v0.9.4, evo 1.38.3 (PC `.venv-eval`)
+  - 선택: 궤적 오차는 evo 사용 (T1-4는 라이브러리 선택용 확인이며, Phase 6의 직접 구현과 비교할 기준값). governor는 `ondemand`로 먼저 측정
+  - Pi 추가 설치: `libepoxy-dev wayland-protocols libegl1-mesa-dev ninja-build`
+  - 빌드 PASS: `libORB_SLAM3.so`, `mono_inertial_euroc` 생성. Pangolin 2분 58초, ORB-SLAM3는 `-j1` 재개분 9분 39초, 컴파일러 최대 메모리 약 4.5GB
+  - 문제 해결 (증상 → 원인 → 해결)
+    1. Sophus `test_sim2` 오류 → GCC 13의 `-Warray-bounds`가 `-Werror`로 오류화 → 테스트/예제 빌드 끔
+    2. Pangolin을 못 찾음 → 설정 경로의 대소문자 오류 (`cmake/Pangolin`) → 경로 수정
+    3. `std::decay_t` 없음 → Pangolin 0.9.4 헤더는 C++14, ORB-SLAM3는 `-std=c++11` → `-std=c++14` 패치
+    4. `cc1plus` Killed → `-j3`에서 메모리 부족 (RAM 7.8GiB, swap 1GiB) → `JOBS=1`
+  - 측정용 패치: 뷰어 끔, 프레임별 처리 시간과 추적 상태 기록. **Pi 재빌드 전 (NOT TESTED)**
+  - 측정/분석 스크립트: PC에서 가짜 실행 파일로 동작 확인. Pi 실행은 NOT TESTED
+  - 데이터셋: ETH Research Collection (DOI 10.3929/ethz-b-000690084)의 `machine_hall.zip` 12GB만 제공. 서버가 간헐적으로 500을 반환하고, 5GB 이상 오프셋의 Range 요청은 실패해 이어받기 불가. 9.0GB까지 받은 파일에서 `.bag`은 추출했으나 ASL 형식은 잘림. 사용자가 직접 다운로드 중
+  - 알려진 한계: EuRoC는 752×480 20Hz의 드론 데이터. 처리율은 목표 구성(640×480, 평면 주행)의 근사치
 
 ### T1-5 기존 펌웨어 리뷰  [TODO]
 - 관련: FR-001, 003, 004, 005
