@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T1-4: Pi에서 ORB-SLAM3 단안+IMU를 EuRoC 시퀀스로 실행하며 자원 사용을 기록 (Claude 작성).
 
-사용 (Pi):  python3 run_bench.py <시퀀스 폴더(mav0의 상위)> <실행 이름>
+사용 (Pi):  python3 run_bench.py <시퀀스 폴더(mav0의 상위)> <타임스탬프 이름: MH01, V101 ...> <실행 이름>
 결과:       ~/dev_ws/vio_bench/results/<실행 이름>/
   meta.txt         측정 조건 (governor, 커밋, 종료 코드 등)
   samples.csv      1초 간격 CPU, 메모리, 온도, 클럭
@@ -48,11 +48,11 @@ def status_kb(pid, key):
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4:
         sys.exit(__doc__)
     seq = Path(sys.argv[1]).resolve()
-    name = sys.argv[2]
-    times = ORB / "Examples/Monocular-Inertial/EuRoC_TimeStamps/MH01.txt"
+    name = sys.argv[3]
+    times = ORB / f"Examples/Monocular-Inertial/EuRoC_TimeStamps/{sys.argv[2]}.txt"
     cmd = [
         str(ORB / "Examples/Monocular-Inertial/mono_inertial_euroc"),
         str(ORB / "Vocabulary/ORBvoc.txt"),
